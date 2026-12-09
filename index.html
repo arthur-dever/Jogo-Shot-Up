@@ -28,6 +28,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100dvh;
       overflow: hidden;
       background: radial-gradient(circle at 50% 35%, #0f1f38 0%, #050a12 75%);
       color: var(--text-main);
@@ -39,16 +40,16 @@
 
     /* Container principal mantendo proporção vertical clássica de arcade */
     #game-shell {
-      position: relative;
-      height: min(96vh, 880px);
-      aspect-ratio: 600 / 840;
-      max-width: 96vw;
-      border-radius: 14px;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
       overflow: hidden;
-      border: 2px solid var(--border-glow);
-      box-shadow:
-        0 0 45px rgba(14, 165, 233, 0.18),
-        0 25px 60px rgba(0, 0, 0, 0.85);
+      border: 0;
+      box-shadow: none;
       background: #06182c;
     }
 
@@ -63,8 +64,8 @@
     /* Botões rápidos no canto superior direito */
     #top-controls {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
       z-index: 25;
       display: flex;
       gap: 6px;
@@ -110,6 +111,81 @@
       opacity: 0;
       pointer-events: none;
     }
+
+    .device-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 430px;
+      margin: -6px 0 14px;
+    }
+    .device-picker-label { width: 100%; color: #94a3b8; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-align: center; }
+    .device-choice {
+      flex: 1; min-width: 130px; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid rgba(148,163,184,.35); background: rgba(15,23,42,.78);
+      color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .device-choice.selected { border-color: #38bdf8; color: #e0f2fe; background: rgba(14,116,144,.35); box-shadow: 0 0 14px rgba(56,189,248,.16); }
+    #deviceHint { flex-basis: 100%; margin-top: 1px; color: #94a3b8; font-size: 11px; text-align: center; }
+
+    /* Telas finais: ilustração suave na base; a tipografia da imagem não concorre com o jogo. */
+    #gameOverScreen {
+      background: radial-gradient(ellipse at 50% 10%, #211923 0%, #0a0d14 62%, #07090e 100%);
+    }
+    #gameOverScreen::before, #victoryScreen::before {
+      content: ""; position: absolute; inset: auto 0 0; height: 43%; pointer-events: none; z-index: 0;
+      filter: saturate(.72) blur(.6px);
+    }
+    #gameOverScreen::before {
+      background: linear-gradient(to bottom, #0a0d14 0%, rgba(10,13,20,.35) 55%, rgba(10,13,20,.22) 100%),
+        url("tela%20de%20derrota.jfif") center bottom / cover no-repeat,
+        radial-gradient(ellipse at 18% 82%, #7c2d12, transparent 48%);
+      opacity: .48;
+      animation: ember-drift 5.2s ease-in-out infinite alternate;
+    }
+    #victoryScreen {
+      background: radial-gradient(ellipse at 50% 10%, #183b58 0%, #0a1420 62%, #070b12 100%);
+    }
+    #victoryScreen::before {
+      background: linear-gradient(to bottom, #0a1420 0%, rgba(10,20,32,.22) 55%, rgba(10,20,32,.16) 100%),
+        url("Tela%20de%20Vit%C3%B3ria.jfif") center bottom / cover no-repeat,
+        radial-gradient(ellipse at 50% 18%, rgba(253,224,71,.18), transparent 55%);
+      opacity: .52; animation: victory-glow 4.2s ease-in-out infinite alternate;
+    }
+    #gameOverScreen > *, #victoryScreen > * { position: relative; z-index: 1; }
+    #gameOverScreen .title { animation: defeat-pulse 2.8s ease-in-out infinite; }
+    @keyframes ember-drift { from { opacity: .35; transform: translateY(5px); } to { opacity: .9; transform: translateY(-5px); } }
+    @keyframes victory-glow { from { opacity: .45; } to { opacity: 1; } }
+    @keyframes defeat-pulse { 0%, 100% { filter: drop-shadow(0 4px 16px rgba(239,68,68,.2)); } 50% { filter: drop-shadow(0 4px 20px rgba(239,68,68,.55)); } }
+
+    #game-shell[data-device-mode="mobile"] .device-choice { min-height: 42px; }
+    #game-shell[data-device-mode="mobile"] #top-controls { gap: 4px; right: max(6px, env(safe-area-inset-right)); }
+    #game-shell[data-device-mode="mobile"] .icon-btn { padding: 8px 9px; font-size: 11px; }
+    @media (max-width: 560px) {
+      .overlay { padding: 18px 14px; }
+      #gameOverScreen .card, #victoryScreen .card { padding: 12px; margin-bottom: 12px; }
+      #gameOverScreen .title, #victoryScreen .title { font-size: 30px !important; }
+      .icon-btn { padding: 7px 8px; font-size: 10px; }
+      #gameOverScreen::before, #victoryScreen::before {
+        background-size: auto, auto 235%, auto;
+        background-position: center, center 82%, center;
+      }
+    }
+    @media (min-width: 700px) and (max-height: 720px) {
+      #startScreen.overlay { padding: 8px 20px; }
+      #startScreen .badge { margin-bottom: 5px; }
+      #startScreen .title { margin-bottom: 3px; }
+      #startScreen .subtitle { margin-bottom: 9px; }
+      #startScreen .card { padding: 10px 14px; margin-bottom: 9px; }
+      #startScreen .device-picker { margin: -3px 0 8px; }
+      #startScreen .powerup-legend { margin-top: 6px; padding-top: 6px; }
+    }
+    .mobile-controls-note { display: none; color: #cbd5e1; font-size: 12px; line-height: 1.45; }
+    #game-shell[data-device-mode="mobile"] .controls-grid { display: none; }
+    #game-shell[data-device-mode="mobile"] .mobile-controls-note { display: block; }
 
     .badge {
       display: inline-block;
@@ -338,6 +414,7 @@
     <canvas id="gameCanvas" width="600" height="840"></canvas>
 
     <div id="top-controls">
+      <button id="btnFullscreen" class="icon-btn" title="Alternar tela cheia">⛶ TELA CHEIA</button>
       <button id="btnMusic" class="icon-btn" title="Alternar Música">🎵 MÚSICA</button>
       <button id="btnMute" class="icon-btn" title="Alternar Áudio (M)">🔊 SOM</button>
       <button id="btnPause" class="icon-btn" title="Pausar (P)" style="display:none;">⏸ PAUSA</button>
@@ -359,6 +436,7 @@
           <div class="ctrl-item"><span class="kbd">X</span> / <span class="kbd">Shift</span> / <span class="kbd">Dir.</span> Míssil</div>
           <div class="ctrl-item"><span class="kbd">P</span> Pausar &nbsp; <span class="kbd">M</span> Som</div>
         </div>
+        <div class="mobile-controls-note">Arraste um dedo para mover o caça e disparar. Toque com dois dedos para lançar um míssil especial.</div>
         <div class="powerup-legend">
           <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Reparo HP</div>
           <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Overclock Tiro</div>
@@ -369,6 +447,13 @@
       <div class="card" style="padding:10px 18px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:12px; color:#94a3b8; font-weight:700; letter-spacing:0.08em;">RECORDE ATUAL</span>
         <span id="startHighScore" style="font-size:18px; font-weight:900; color:#fde047;">0</span>
+      </div>
+
+      <div class="device-picker" role="group" aria-label="Tipo de dispositivo">
+        <span class="device-picker-label">COMO VOCÊ VAI JOGAR?</span>
+        <button id="deviceDesktop" class="device-choice" type="button" aria-pressed="false">🖥 COMPUTADOR</button>
+        <button id="deviceMobile" class="device-choice" type="button" aria-pressed="false">📱 CELULAR</button>
+        <span id="deviceHint">Selecione o dispositivo para ver os controles.</span>
       </div>
 
       <div class="btn-row">
@@ -424,7 +509,7 @@
     <div id="gameOverScreen" class="overlay hidden">
       <span class="badge danger">AERONAVE ABATIDA</span>
       <h1 class="title" style="font-size:36px;">GAME OVER</h1>
-      <p class="subtitle">Sua fuselagem sofreu danos críticos. Reagrupe e tente novamente.</p>
+      <p id="gameOverReason" class="subtitle">Três quedas na mesma fase encerraram a campanha. Todo o progresso foi reiniciado.</p>
 
       <div class="card">
         <div class="stats-grid">
@@ -451,7 +536,7 @@
       </div>
 
       <div class="btn-row">
-        <button id="btnRestartGO" class="btn btn-primary">Nova Tentativa</button>
+        <button id="btnRestartGO" class="btn btn-primary">Recomeçar do Zero</button>
       </div>
     </div>
 
@@ -502,8 +587,9 @@
      * CONFIGURAÇÕES GLOBAIS & UTILITÁRIOS
      * ============================================================================
      */
-    const CANVAS_W = 600;
-    const CANVAS_H = 840;
+    // Canvas acompanha a janela: paisagem no computador e retrato no celular.
+    let CANVAS_W = Math.max(320, Math.floor(window.innerWidth));
+    let CANVAS_H = Math.max(480, Math.floor(window.innerHeight));
     const STORAGE_KEY = 'sky_strike_high_score_v1';
 
     const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
@@ -547,6 +633,7 @@
         this.tracks = {
           main: this._createTrack('War - Edwin Starr.mp3'),
           boss: this._createTrack('Free Bird Solo - BonesCapone.mp3'),
+          redAlert: this._createTrack('Red Alert 3 Theme - Soviet March - James Hannigan.mp3'),
           moscow: this._createTrack('K Slim and Pandora - Trust Me  (Lyrics) - Mato Chill.mp3'),
           inferno: this._createTrack('AC_DC - Highway to Hell (Official Video) - acdcVEVO.mp3')
         };
@@ -621,7 +708,17 @@
         nextTrack.muted = this.muted;
 
         if (this.musicEnabled) {
-          nextTrack.play().catch(() => {});
+          nextTrack.play().catch(() => {
+            // Se a faixa local não carregar ou o navegador negar a reprodução,
+            // tenta a música principal sem interromper o jogo.
+            if (key === 'main' || !this.musicEnabled || this.currentTrackKey !== key) return;
+            const fallback = this.tracks.main;
+            this.currentTrackKey = 'main';
+            fallback.currentTime = 0;
+            fallback.volume = this.bgmBaseVolume;
+            fallback.muted = this.muted;
+            fallback.play().catch(() => {});
+          });
         }
       }
 
@@ -2634,7 +2731,9 @@
       isTargetable() { return this.alive && !this.entering; }
       takeDamage(amount) {
         if (!this.alive || this.entering) return false;
-        this.hp = Math.max(0, this.hp - amount);
+        // Stalin tem 70% de defesa no dossiê, mas apenas 5% de mitigação efetiva no combate.
+        const effectiveDamage = this.kind === 'stalin' ? amount * 0.95 : amount;
+        this.hp = Math.max(0, this.hp - effectiveDamage);
         this.hitFlash = 0.12;
         if (this.hp <= 0) { this.alive = false; return true; }
         return false;
@@ -3846,7 +3945,12 @@
     class Game {
       constructor() {
         this.canvas = document.getElementById('gameCanvas');
+        this.canvas.width = CANVAS_W;
+        this.canvas.height = CANVAS_H;
         this.ctx = this.canvas.getContext('2d');
+        this.gameShell = document.getElementById('game-shell');
+        this.deviceMode = localStorage.getItem('sky_strike_device_mode') ||
+          ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'mobile' : 'desktop');
         this.sound = new SoundEngine();
         this.bg = new BackgroundMap(CANVAS_W, CANVAS_H);
 
@@ -3854,6 +3958,7 @@
         this.endlessMode = false;
 
         this.stage = 1; // 1 Oceano, 2 Deserto, 3 Moscou, 4 Inferno
+        this.phaseDeaths = 0;
         this.score = 0;
         this.stageScore = 0;
         this.highScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
@@ -3909,6 +4014,14 @@
         this.btnPause = document.getElementById('btnPause');
         this.btnMute = document.getElementById('btnMute');
         this.btnMusic = document.getElementById('btnMusic');
+        this.btnFullscreen = document.getElementById('btnFullscreen');
+
+        document.getElementById('deviceDesktop').addEventListener('click', () => this._setDeviceMode('desktop'));
+        document.getElementById('deviceMobile').addEventListener('click', () => this._setDeviceMode('mobile'));
+        this.btnFullscreen.addEventListener('click', () => this._toggleFullscreen());
+        document.addEventListener('fullscreenchange', () => this._updateFullscreenButton());
+        window.addEventListener('resize', () => this._resizeCanvasToWindow());
+        this._setDeviceMode(this.deviceMode, false);
 
         document.getElementById('btnStart').addEventListener('click', () => this.startNewGame(1));
         document.getElementById('btnStartStage2').addEventListener('click', () => this.startNewGame(2));
@@ -3931,6 +4044,71 @@
           const enabled = this.sound.toggleMusic();
           this.btnMusic.textContent = enabled ? '🎵 MÚSICA' : '🎵 OFF';
         });
+      }
+
+      _setDeviceMode(mode, persist = true) {
+        this.deviceMode = mode === 'mobile' ? 'mobile' : 'desktop';
+        this.gameShell.dataset.deviceMode = this.deviceMode;
+        const desktop = this.deviceMode === 'desktop';
+        const desktopBtn = document.getElementById('deviceDesktop');
+        const mobileBtn = document.getElementById('deviceMobile');
+        desktopBtn.classList.toggle('selected', desktop);
+        mobileBtn.classList.toggle('selected', !desktop);
+        desktopBtn.setAttribute('aria-pressed', String(desktop));
+        mobileBtn.setAttribute('aria-pressed', String(!desktop));
+        document.getElementById('deviceHint').textContent = desktop
+          ? 'Computador: WASD ou setas para voar, Espaço para atirar e X para míssil.'
+          : 'Celular: arraste o dedo para pilotar e atirar; toque com dois dedos para usar míssil.';
+        this.btnFullscreen.textContent = desktop ? '⛶ TELA CHEIA' : '⛶';
+        if (persist) {
+          try { localStorage.setItem('sky_strike_device_mode', this.deviceMode); } catch (_) {}
+        }
+      }
+
+      _resizeCanvasToWindow() {
+        const oldW = CANVAS_W, oldH = CANVAS_H;
+        const nextW = Math.max(320, Math.floor(window.innerWidth));
+        const nextH = Math.max(480, Math.floor(window.innerHeight));
+        if (nextW === oldW && nextH === oldH) return;
+        const sx = nextW / oldW, sy = nextH / oldH;
+        CANVAS_W = nextW; CANVAS_H = nextH;
+        this.canvas.width = CANVAS_W; this.canvas.height = CANVAS_H;
+        this.player.x *= sx; this.player.y *= sy;
+        for (const item of [...this.enemies, ...this.projectiles, ...this.powerUps, ...this.particles, ...this.floatingTexts]) {
+          item.x *= sx; item.y *= sy;
+          if (Number.isFinite(item.baseX)) item.baseX *= sx;
+        }
+        if (this.boss) {
+          this.boss.x *= sx; this.boss.y *= sy;
+          if (Number.isFinite(this.boss.targetY)) this.boss.targetY *= sy;
+          if (Number.isFinite(this.boss.destX)) this.boss.destX *= sx;
+          if (Number.isFinite(this.boss.destY)) this.boss.destY *= sy;
+        }
+        if (this.portal) { this.portal.x *= sx; this.portal.y *= sy; }
+        this.bg = new BackgroundMap(CANVAS_W, CANVAS_H);
+        this.bg.setStage(this.stage);
+      }
+
+      _toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          const request = this.gameShell.requestFullscreen || this.gameShell.webkitRequestFullscreen;
+          if (request) { try { const result = request.call(this.gameShell); if (result && result.catch) result.catch(() => {}); } catch (_) {} }
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { try { const result = exit.call(document); if (result && result.catch) result.catch(() => {}); } catch (_) {} }
+        }
+      }
+
+      _ensureFullscreen() {
+        if (document.fullscreenElement) return;
+        const request = this.gameShell.requestFullscreen || this.gameShell.webkitRequestFullscreen;
+        if (!request) return;
+        try { const result = request.call(this.gameShell); if (result && result.catch) result.catch(() => {}); } catch (_) {}
+      }
+
+      _updateFullscreenButton() {
+        const full = !!document.fullscreenElement;
+        this.btnFullscreen.textContent = this.deviceMode === 'mobile' ? (full ? '⤢' : '⛶') : (full ? '⤢ SAIR' : '⛶ TELA CHEIA');
       }
 
       _bindInput() {
@@ -3993,14 +4171,16 @@
           this.sound.init();
           if (this.state !== 'playing') return;
           this.input.fire = true;
+          if (e.touches.length > 1) this.input.special = true;
           this._moveToTouch(e.touches[0]);
         }, { passive: true });
         this.canvas.addEventListener('touchmove', (e) => {
           if (this.state !== 'playing') return;
           this._moveToTouch(e.touches[0]);
         }, { passive: true });
-        this.canvas.addEventListener('touchend', () => {
-          this.input.fire = false;
+        this.canvas.addEventListener('touchend', (e) => {
+          this.input.fire = e.touches.length > 0;
+          if (e.touches.length < 2) this.input.special = false;
         });
       }
 
@@ -4026,10 +4206,12 @@
 
       startNewGame(startStage = 1) {
         this.sound.init();
+        this._ensureFullscreen();
         this.sound.stopTurbineHum();
         this.state = 'playing';
         this.endlessMode = false;
         this.stage = startStage;
+        this.phaseDeaths = 0;
         this.bg.setStage(startStage);
 
         this.score = 0;
@@ -4060,8 +4242,10 @@
 
       startStage2() {
         this.sound.init();
+        this._ensureFullscreen();
         this.state = 'playing';
         this.stage = 2;
+        this.phaseDeaths = 0;
         this.wave = 2;
         this.stageScore = 0;
         this.nextBossScore = 4000;
@@ -4087,6 +4271,7 @@
       startMoscowStage() {
         this.state = 'playing';
         this.stage = 3;
+        this.phaseDeaths = 0;
         this.wave = 3;
         this.stageScore = 0;
         this.nextBossScore = Infinity;
@@ -4099,12 +4284,15 @@
         this.moscowPhase = 'opening';
         this.survivalTimer = 0; this.allyTimer = 0; this.collisionTimer = 0;
         this._showScreen(null);
+        this.sound.playMusic('redAlert');
         this._openBossDossier('stalin');
       }
 
       startFinalStage() {
+        this._ensureFullscreen();
         this.state = 'playing';
         this.stage = 4;
+        this.phaseDeaths = 0;
         this.wave = 4;
         this.stageScore = 0;
         this.nextBossScore = 3000;
@@ -4125,6 +4313,7 @@
           inferno: ['CAÇA SOBRENATURAL', 'Entidade aérea profanada, movida por energia infernal.', 'Rajadas rápidas, leque de projéteis e investidas.', 'Acerte a cabine vermelha durante a pausa dos ataques.']
         }[kind];
         this.dossier = { kind, name: data[0], description: data[1], attacks: data[2], weakness: data[3] };
+        if (kind === 'stalin') this.dossier.defense = '70% de defesa contra o Capitalismo (dossiê); no jogo, apenas +5% de redução do dano recebido.';
         this.dossierTimer = 6;
         this._playDossierCue();
       }
@@ -4145,6 +4334,7 @@
         this.state = 'playing';
         this.wave += 1;
         this.stage = (this.wave % 2 === 0) ? 2 : 1;
+        this.phaseDeaths = 0;
         this.bg.setStage(this.stage);
         this.stageScore = 0;
         this.nextBossScore = this.stage === 2 ? 4000 : 2500;
@@ -4655,6 +4845,7 @@
         } else {
           this.wave += 1;
           this.stage = (this.wave % 2 === 0) ? 2 : 1;
+          this.phaseDeaths = 0;
           this.bg.setStage(this.stage);
           this.stageScore = 0;
           this.nextBossScore = this.stage === 2 ? 4000 : 2500;
@@ -4670,21 +4861,47 @@
           this._addShake(8, 0.22);
           this._spawnImpactSparks(hx, hy, '#ef4444');
           if (this.player.hp <= 0) {
+            this.phaseDeaths += 1;
             this.sound.playExplosion(2.0);
             this._spawnExplosion(this.player.x, this.player.y, 1.8);
-            this._finishGameOver();
+            if (this.phaseDeaths >= 3) {
+              this._finishGameOver();
+            } else {
+              this._respawnInCurrentPhase();
+            }
           }
         }
+      }
+
+      _respawnInCurrentPhase() {
+        // Mantém fase, pontuação e HP do chefão; concede uma aeronave nova e alguns segundos de proteção.
+        this.player = new Player();
+        this.player.invulnTimer = 2.4;
+        this.projectiles = this.projectiles.filter(p => p.owner === 'player');
+        this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 44, `REAGRUPAMENTO ${this.phaseDeaths}/3`, '#7dd3fc', 15));
       }
 
       _finishGameOver() {
         this.state = 'gameover';
         this.sound.stopMusic();
         const isRecord = this._saveHighScore();
-        document.getElementById('goScore').textContent = this.score.toLocaleString('pt-BR');
+
+        // Terceira queda apaga a campanha inteira e repõe o estado inicial da Fase 1.
+        this.endlessMode = false;
+        this.score = 0; this.stageScore = 0; this.kills = 0; this.wave = 1;
+        this.stage = 1; this.bg.setStage(1); this.phaseDeaths = 0;
+        this.nextBossScore = 2000; this.player = new Player();
+        this.enemies = []; this.boss = null; this.projectiles = []; this.powerUps = [];
+        this.particles = []; this.floatingTexts = []; this.dossier = null; this.portal = null;
+        this.dossierTimer = 0;
+        this.stageTransitionTimer = 0; this.victoryDelayTimer = 0;
+        this.spawnTimer = 0.6; this.bossWarningTimer = 0; this.moscowPhase = '';
+        this.survivalTimer = 0; this.allyTimer = 0; this.collisionTimer = 0; this.shakeTimer = 0;
+
+        document.getElementById('goScore').textContent = '0';
         document.getElementById('goHighScore').textContent = this.highScore.toLocaleString('pt-BR');
-        document.getElementById('goKills').textContent = this.kills;
-        document.getElementById('goWave').textContent = this.wave;
+        document.getElementById('goKills').textContent = '0';
+        document.getElementById('goWave').textContent = '1';
         document.getElementById('goRecordTag').style.display = isRecord ? 'block' : 'none';
         this._showScreen('gameover');
       }
@@ -4809,7 +5026,8 @@
         } else { const portrait = new SpecialStageBoss(d.kind); portrait.x = 88; portrait.y = 350; portrait.draw(ctx); }
         ctx.textAlign = 'left'; ctx.fillStyle = '#fca5a5'; ctx.font = '900 16px sans-serif'; ctx.fillText(d.name, 158, 311);
         const rows = [['IDENTIFICAÇÃO', d.description], ['HABILIDADES', d.attacks], ['PONTO FRACO', d.weakness]];
-        rows.forEach((row, i) => { const y = 354 + i * 68; ctx.fillStyle = '#93c5fd'; ctx.font = '800 11px sans-serif'; ctx.fillText(row[0], 158, y); ctx.fillStyle = '#e2e8f0'; ctx.font = '13px sans-serif'; ctx.fillText(row[1], 158, y + 22, 390); });
+        rows.forEach((row, i) => { const y = 350 + i * 59; ctx.fillStyle = '#93c5fd'; ctx.font = '800 11px sans-serif'; ctx.fillText(row[0], 158, y); ctx.fillStyle = '#e2e8f0'; ctx.font = '13px sans-serif'; ctx.fillText(row[1], 158, y + 19, 390); });
+        if (d.defense) { ctx.fillStyle = '#fde68a'; ctx.font = '800 11px sans-serif'; ctx.fillText('DEFESA / EFEITO NO JOGO', 158, 527); ctx.fillStyle = '#fff7d6'; ctx.font = '12px sans-serif'; ctx.fillText(d.defense, 158, 547, 390); }
         ctx.textAlign = 'center'; ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px sans-serif'; ctx.fillText(`INÍCIO DO CONTATO EM ${Math.max(0, this.dossierTimer).toFixed(1)}s  •  ESPAÇO / ENTER PARA AVANÇAR`, 300, 580);
         ctx.restore();
       }
@@ -4895,6 +5113,9 @@
         ctx.fillStyle = '#fde047';
         ctx.font = '900 18px Consolas, monospace';
         ctx.fillText(best.toLocaleString('pt-BR'), 238, 39);
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('QUEDAS NA FASE', 420, 17);
+        ctx.fillStyle = this.phaseDeaths >= 2 ? '#fca5a5' : '#cbd5e1'; ctx.font = '900 17px Consolas, monospace'; ctx.fillText(`${this.phaseDeaths}/3`, 420, 39);
 
         // Indicador de progresso até o Chefão quando não está em combate de Boss
         if (this.stage === 3 && (this.moscowPhase === 'survival' || this.moscowPhase === 'allies')) {
